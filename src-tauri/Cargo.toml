@@ -1,0 +1,68 @@
+[package]
+name = "smart_speaker"
+version = "0.1.0"
+edition = "2021"
+description = "Rust製スマートスピーカー - ウェイクワード検出、音声認識、LLM応答、音声合成を統合"
+authors = []
+license = "MIT"
+readme = "README.md"
+
+[profile.release]
+# リリースバイナリからデバッグシンボル・パス情報を除去
+strip = true
+
+[features]
+default = ["cuda", "gui"]
+cuda = ["whisper-rs/cuda"]
+gui = ["tauri", "tauri-build"]
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true }
+
+[dependencies]
+# オーディオ入出力
+cpal = "0.15"
+rodio = "0.19"
+
+# ウェイクワード検出
+rustpotter = "3.0"
+half = "=2.4.1"  # rand 0.8互換の最終バージョン (rustpotter/candle-core用)
+
+# 音声認識 (CUDA: cargo build --features cuda)
+whisper-rs = "0.15"
+
+# HTTP通信
+reqwest = { version = "0.11", features = ["json", "blocking"] }
+urlencoding = "2.1"
+open = "5"
+
+# 設定・シリアライズ
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# 時刻処理
+chrono = { version = "0.4", features = ["serde"] }
+
+# エラーハンドリング
+anyhow = "1.0"
+thiserror = "1.0"
+
+# ログ
+log = "0.4"
+env_logger = "0.10"
+
+# ファイル探索
+walkdir = "2.5"
+
+# Spotify API (同期 ureq バックエンド)
+rspotify = { version = "0.13", default-features = false, features = ["client-ureq", "ureq-rustls-tls"] }
+
+# ホームディレクトリ取得（トークンキャッシュ用）
+dirs = "5.0"
+
+# GUI (Tauri)
+tauri = { version = "2", features = ["tray-icon"], optional = true }
+
+# OS-native secret storage (Windows Credential Manager / macOS Keychain / Secret Service)
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }

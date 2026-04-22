@@ -1,0 +1,45 @@
+# Build artifacts
+/src-tauri/target/
+/release/
+**/*.pdb
+
+# Model files (too large)
+/models/
+!/models/wakeword.rpw
+
+# CUDA config (user-specific absolute paths & GPU architecture)
+# Contains C:\Users\... absolute paths — never commit. Use config.toml.example as template.
+src-tauri/.cargo/config.toml
+
+# User data & secrets
+data/store.jsonl
+data/google_calendar_token.json
+data/*_token.json
+data/*.credentials.json
+*.pem
+*.key
+
+# IDE (may embed absolute paths)
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings (user-specific permissions / absolute paths)
+.claude/settings.local.json
+scripts/.claude/settings.local.json
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# Installer output
+/installer/output/
+/scripts/models/*.bin

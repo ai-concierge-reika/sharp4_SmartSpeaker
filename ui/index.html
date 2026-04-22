@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Speaker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-logo">S</span>
+      <span class="sidebar-title">Smart Speaker</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-panel="conversation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Conversation</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="api-config">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>
+        </svg>
+        <span>API Config</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <!-- Service status in sidebar footer -->
+    <div class="sidebar-footer">
+      <div class="service-row">
+        <span class="status-dot" id="dot-ollama"></span>
+        <span class="service-label">Ollama</span>
+      </div>
+      <div class="service-row">
+        <span class="status-dot" id="dot-voicevox"></span>
+        <span class="service-label">VOICEVOX</span>
+      </div>
+      <div class="service-row">
+        <span class="status-dot" id="dot-whisper"></span>
+        <span class="service-label">Whisper</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div id="main">
+    <!-- Top bar with state indicator -->
+    <header id="topbar">
+      <div id="state-indicator">
+        <div class="pulse-ring" id="pulse"></div>
+        <span id="state-text">Stopped</span>
+      </div>
+      <button id="btn-engine-toggle" class="engine-btn start" title="Start Engine">
+        <svg id="engine-btn-icon-start" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        <svg id="engine-btn-icon-stop" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="hidden">
+          <rect x="6" y="6" width="12" height="12" rx="2"/>
+        </svg>
+        <span id="engine-btn-label">Start</span>
+      </button>
+    </header>
+
+    <!-- Conversation panel -->
+    <div id="conversation">
+      <div id="messages"></div>
+    </div>
+
+    <!-- Input area -->
+    <div id="input-area">
+      <div id="input-wrapper">
+        <input type="text" id="text-input" placeholder="Type a message..." autocomplete="off">
+        <button id="btn-send" title="Send">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- API Config panel -->
+    <div id="api-config" class="hidden">
+      <div class="api-config-inner">
+        <h2>API Config</h2>
+
+        <div class="api-section">
+          <h3>Endpoints</h3>
+          <div class="setting-group">
+            <label for="cfg-llm-endpoint">LLM Endpoint (Ollama)</label>
+            <input type="text" id="cfg-llm-endpoint" placeholder="http://localhost:11434">
+          </div>
+          <div class="setting-group">
+            <label for="cfg-tts-endpoint">TTS Endpoint (VOICEVOX)</label>
+            <input type="text" id="cfg-tts-endpoint" placeholder="http://localhost:50021">
+          </div>
+        </div>
+
+        <div class="api-section">
+          <h3>Web Search (Brave)</h3>
+          <div class="setting-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="cfg-websearch-enabled">
+              <span>Enabled</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <label for="cfg-websearch-key">API Key</label>
+            <input type="password" id="cfg-websearch-key" placeholder="Enter Brave Search API key">
+          </div>
+        </div>
+
+        <div class="api-section">
+          <h3>Google Calendar</h3>
+          <div class="setting-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="cfg-calendar-enabled">
+              <span>Enabled</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <label for="cfg-calendar-id">Client ID</label>
+            <input type="text" id="cfg-calendar-id" placeholder="Enter Google OAuth Client ID">
+          </div>
+          <div class="setting-group">
+            <label for="cfg-calendar-secret">Client Secret</label>
+            <input type="password" id="cfg-calendar-secret" placeholder="Enter Google OAuth Client Secret">
+          </div>
+        </div>
+
+        <div class="api-section">
+          <h3>Spotify</h3>
+          <div class="setting-group">
+            <label for="cfg-spotify-id">Client ID</label>
+            <input type="text" id="cfg-spotify-id" placeholder="Enter Spotify Client ID">
+          </div>
+        </div>
+
+        <div class="api-section">
+          <h3>Rakuten Recipe</h3>
+          <div class="setting-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="cfg-recipe-enabled">
+              <span>Enabled</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <label for="cfg-recipe-app-id">Application ID</label>
+            <input type="password" id="cfg-recipe-app-id" placeholder="Enter Rakuten Application ID">
+          </div>
+        </div>
+
+        <div class="api-actions">
+          <button id="btn-save-api-config" class="primary-btn">Save</button>
+          <span id="api-save-status" class="save-status"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings panel -->
+    <div id="settings-panel" class="hidden">
+      <div class="settings-inner">
+        <h2>Settings</h2>
+
+        <div class="settings-body">
+          <div class="setting-group">
+            <label for="sel-character">Character</label>
+            <select id="sel-character"></select>
+          </div>
+          <div class="setting-group">
+            <label for="sel-speaker">Speaker (VOICEVOX)</label>
+            <select id="sel-speaker"></select>
+          </div>
+          <div class="setting-group">
+            <label for="range-speed">Speech Speed: <span id="val-speed">1.2</span></label>
+            <input type="range" id="range-speed" min="0.5" max="2.0" step="0.1" value="1.2">
+          </div>
+          <div class="setting-group">
+            <label for="range-volume">Music Volume: <span id="val-volume">70</span>%</label>
+            <input type="range" id="range-volume" min="0" max="100" step="5" value="70">
+          </div>
+          <div class="setting-group">
+            <label for="sel-model">LLM Model</label>
+            <input type="text" id="sel-model" placeholder="e.g. gemma4">
+          </div>
+
+          <div class="settings-section-divider"><span>Wakeword</span></div>
+
+          <div class="setting-group">
+            <label for="range-wakeword-threshold">Detection Threshold: <span id="val-wakeword-threshold">0.35</span></label>
+            <input type="range" id="range-wakeword-threshold" min="0" max="1" step="0.01" value="0.35">
+          </div>
+          <div class="setting-group">
+            <label for="range-wakeword-avg-threshold">Avg Score Threshold: <span id="val-wakeword-avg-threshold">0.15</span></label>
+            <input type="range" id="range-wakeword-avg-threshold" min="0" max="1" step="0.01" value="0.15">
+          </div>
+          <div class="setting-group">
+            <label for="num-wakeword-min-scores">Min Consecutive Detections</label>
+            <input type="number" id="num-wakeword-min-scores" min="1" max="10" value="3">
+          </div>
+          <div class="wakeword-actions">
+            <button id="btn-save-wakeword" class="primary-btn">Save</button>
+            <button id="btn-reset-wakeword" class="ghost-btn">Reset to Defaults</button>
+            <span id="wakeword-save-status" class="save-status"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wakeword Reset Confirmation Dialog (fixed overlay) -->
+  <div id="wakeword-reset-confirm" class="hidden">
+    <div class="confirm-overlay"></div>
+    <div class="confirm-dialog">
+      <h3>Reset Wakeword Parameters</h3>
+      <p>以下のデフォルト値にリセットしますか？</p>
+      <div class="confirm-defaults">
+        <div><span class="confirm-key">Detection Threshold:</span> <span class="confirm-val">0.35</span></div>
+        <div><span class="confirm-key">Avg Score Threshold:</span> <span class="confirm-val">0.15</span></div>
+        <div><span class="confirm-key">Min Consecutive Detections:</span> <span class="confirm-val">3</span></div>
+      </div>
+      <div class="confirm-actions">
+        <button id="btn-confirm-cancel" class="ghost-btn">キャンセル</button>
+        <button id="btn-confirm-reset" class="danger-btn">リセット</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
